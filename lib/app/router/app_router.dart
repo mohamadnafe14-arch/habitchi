@@ -18,6 +18,7 @@ class AppRouter {
     required this.habitDetailsBuilder,
     required this.habitEditBuilder,
     required this.placeholderBuilder,
+    this.observers = const <NavigatorObserver>[],
   });
 
   final SettingsRepository settings;
@@ -30,10 +31,12 @@ class AppRouter {
   final GoRouterWidgetBuilder habitDetailsBuilder;
   final GoRouterWidgetBuilder habitEditBuilder;
   final GoRouterWidgetBuilder placeholderBuilder;
+  final List<NavigatorObserver> observers;
 
   GoRouter create() {
     return GoRouter(
       initialLocation: RouteNames.splash,
+      observers: observers,
       redirect: (context, state) async {
         if (state.matchedLocation == RouteNames.splash) return null;
         final result = await settings.read();

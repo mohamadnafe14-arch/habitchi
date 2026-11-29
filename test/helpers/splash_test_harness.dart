@@ -12,7 +12,12 @@ import 'package:habitchi/features/settings/data/app_settings.dart';
 import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:habitchi/features/splash/presentation/splash_cubit.dart';
 import 'package:habitchi/features/splash/presentation/splash_page.dart';
+import 'package:habitchi/features/tracking/presentation/daily_tracking_cubit.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_completion_repository.dart';
+import 'fake_habit_repository.dart';
+import 'fake_today_provider.dart';
 
 class SequenceSettingsRepository implements SettingsRepository {
   SequenceSettingsRepository(this._stored, [this.results = const []]);
@@ -60,7 +65,14 @@ Widget buildSplashFlowApp({
     ),
     homeBuilder: (context, state) => BlocProvider(
       create: (_) => ThemeModeCubit(settings)..initialize(),
-      child: const HomePage(),
+      child: BlocProvider(
+        create: (_) => DailyTrackingCubit(
+          FakeHabitRepository(),
+          FakeCompletionRepository(),
+          FakeTodayProvider(DateTime(2026, 1, 5, 9)),
+        ),
+        child: const HomePage(),
+      ),
     ),
     habitScopeBuilder: (context, state, child) => child,
     habitListBuilder: (context, state) => const Text('habits'),
