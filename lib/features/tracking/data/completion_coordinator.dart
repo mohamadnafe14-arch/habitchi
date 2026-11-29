@@ -1,20 +1,31 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:fpdart/fpdart.dart';
+import 'package:habitchi/core/errors/failure.dart';
+import 'package:habitchi/core/errors/unexpected_failure.dart';
 import 'package:habitchi/core/result/result.dart';
-import 'package:habitchi/features/tracking/data/habit_completion.dart';
 
-/// Coalesces concurrent completion operations for the same habit/day key.
+/// Serializes completion mutations per habit/day key in invocation order.
 class CompletionCoordinator {
-  final Map<String, Future<Result<HabitCompletion>>> _inFlight = {};
+  final Map<String, Future<void>> _queues = {};
 
-  Future<Result<HabitCompletion>> run(
-    String key,
-    Future<Result<HabitCompletion>> Function() operation,
-  ) {
-    final pending = _inFlight[key];
-    if (pending != null) return pending;
-    final tracked = operation().whenComplete(() {
-      _inFlight.remove(key);
+  @visibleForTesting
+  bool get hasPendingOperations => _queues.isNotEmpty;
+
+  Future<Result<T>> run<T>(String key, Future<Result<T>> Function() operation) {
+    final previous = _queues[key] ?? Future.value();
+    final current = previous.then((_) => Future.sync(operation)).catchError((
+      Object error,
+      StackTrace _,
+    ) {
+      return Left<Failure, T>(
+        UnexpectedFailure('Completion operation could not run.', cause: error),
+      );
     });
-    _inFlight[key] = tracked;
-    return tracked;
+    final tail = current.then((_) {}, onError: (_) {});
+    _queues[key] = tail;
+    tail.whenComplete(() {
+      if (identical(_queues[key], tail)) _queues.remove(key);
+    });
+    return current;
   }
 }

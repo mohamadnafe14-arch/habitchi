@@ -21,6 +21,8 @@ Failure? validateCompletionRequest({
   return validateDateKey(dateKey);
 }
 
+/// Identifiers are stable non-empty strings: creation emits UUID v4, while
+/// stored ids are only checked for presence, matching Habit validation policy.
 Failure? validateHabitCompletion(HabitCompletion completion) {
   if (completion.id.trim().isEmpty) {
     return const ValidationFailure('Completion id is missing.');

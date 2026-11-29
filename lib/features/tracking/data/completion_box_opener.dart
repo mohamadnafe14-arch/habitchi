@@ -15,11 +15,11 @@ class CompletionBoxOpener {
   Box<HabitCompletion>? _box;
 
   Future<Result<Box<HabitCompletion>>> open() async {
-    final cached = _box;
-    if (cached != null && cached.isOpen) {
-      return Right<Failure, Box<HabitCompletion>>(cached);
-    }
     try {
+      final cached = _box;
+      if (cached != null && cached.isOpen) {
+        return Right<Failure, Box<HabitCompletion>>(cached);
+      }
       final box = await Hive.openBox<HabitCompletion>(
         HiveBoxNames.habitCompletions,
       );

@@ -1,9 +1,16 @@
 /// Strict local calendar date keys, independent of UTC conversion.
 abstract final class LocalDateKeys {
+  static const int minYear = 1;
+  static const int maxYear = 9999;
+
   static final RegExp _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
-  static String from(DateTime date) =>
-      '${_pad(date.year, 4)}-${_pad(date.month, 2)}-${_pad(date.day, 2)}';
+  static String from(DateTime date) {
+    if (date.year < minYear || date.year > maxYear) {
+      throw ArgumentError.value(date.year, 'date.year', 'Unsupported year.');
+    }
+    return '${_pad(date.year, 4)}-${_pad(date.month, 2)}-${_pad(date.day, 2)}';
+  }
 
   static DateTime? tryParse(String key) {
     final match = _pattern.firstMatch(key);
