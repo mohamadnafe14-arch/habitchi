@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habitchi/app/router/route_names.dart';
 import 'package:habitchi/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:habitchi/features/onboarding/presentation/onboarding_state.dart';
 import 'package:habitchi/features/onboarding/presentation/onboarding_steps.dart';
+import 'package:habitchi/features/onboarding/presentation/widgets/onboarding_error_banner.dart';
 import 'package:habitchi/features/onboarding/presentation/widgets/onboarding_indicator.dart';
 import 'package:habitchi/features/onboarding/presentation/widgets/onboarding_step_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +36,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       builder: (context, state) {
         final cubit = context.read<OnboardingCubit>();
         final isLast = state.pageIndex == onboardingSteps.length - 1;
+        final busy = state.status == OnboardingStatus.saving;
         return Scaffold(
           body: SafeArea(
             child: Column(
@@ -40,7 +44,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 Align(
                   alignment: Alignment.topRight,
                   child: TextButton(
-                    onPressed: cubit.complete,
+                    onPressed: busy ? null : () => unawaited(cubit.complete()),
                     child: const Text('Skip'),
                   ),
                 ),
@@ -54,6 +58,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ],
                   ),
                 ),
+                if (state.status == OnboardingStatus.failure)
+                  OnboardingErrorBanner(
+                    message: state.errorMessage ?? 'Could not save progress.',
+                    onRetry: cubit.complete,
+                  ),
                 OnboardingIndicator(
                   count: onboardingSteps.length,
                   active: state.pageIndex,
@@ -62,16 +71,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: FilledButton(
-                    onPressed: () {
-                      if (isLast) {
-                        cubit.complete();
-                      } else {
-                        _controller.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    },
+                    onPressed: busy
+                        ? null
+                        : () => isLast
+                              ? unawaited(cubit.complete())
+                              : unawaited(_advance()),
                     child: Text(isLast ? 'Get started' : 'Next'),
                   ),
                 ),
@@ -81,6 +85,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _advance() {
+    return _controller.nextPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
     );
   }
 }

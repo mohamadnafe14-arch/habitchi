@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habitchi/app/router/route_names.dart';
 import 'package:habitchi/app/theme/app_palette.dart';
 import 'package:habitchi/features/splash/presentation/splash_cubit.dart';
 import 'package:habitchi/features/splash/presentation/splash_state.dart';
+import 'package:habitchi/shared/widgets/error_retry_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashPage extends StatelessWidget {
@@ -19,7 +22,18 @@ class SplashPage extends StatelessWidget {
             : RouteNames.onboarding;
         context.go(target);
       },
-      child: const SplashView(),
+      child: BlocBuilder<SplashCubit, SplashState>(
+        builder: (context, state) {
+          if (state.status == SplashStatus.failure) {
+            return ErrorRetryView(
+              title: 'Unable to start Habitchi',
+              message: state.errorMessage ?? 'Startup failed.',
+              onRetry: context.read<SplashCubit>().initialize,
+            );
+          }
+          return const SplashView();
+        },
+      ),
     );
   }
 }
@@ -44,7 +58,7 @@ class _SplashViewState extends State<SplashView>
       duration: const Duration(milliseconds: 700),
     )..forward();
     _opacity = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-    context.read<SplashCubit>().initialize();
+    unawaited(context.read<SplashCubit>().initialize());
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habitchi/app/di/injector.dart';
@@ -37,6 +39,12 @@ class HabitchiAppView extends StatefulWidget {
 
 class _HabitchiAppViewState extends State<HabitchiAppView> {
   late final GoRouter _router = _createRouter();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(context.read<ThemeModeCubit>().initialize());
+  }
 
   GoRouter _createRouter() {
     return AppRouter(

@@ -39,6 +39,7 @@ class ThemeModeCubit extends Cubit<ThemeModeState> {
       final current = currentResult.fold<AppSettings?>((failure) {
         emit(
           state.copyWith(
+            mode: mode,
             status: ThemeStatus.failure,
             errorMessage: failure.message,
           ),
@@ -53,6 +54,7 @@ class ThemeModeCubit extends Cubit<ThemeModeState> {
       result.fold(
         (left) => emit(
           state.copyWith(
+            mode: mode,
             status: ThemeStatus.failure,
             errorMessage: left.message,
           ),
@@ -62,6 +64,7 @@ class ThemeModeCubit extends Cubit<ThemeModeState> {
     } catch (error) {
       emit(
         state.copyWith(
+          mode: mode,
           status: ThemeStatus.failure,
           errorMessage: UnexpectedFailure(
             'The theme could not be updated.',
