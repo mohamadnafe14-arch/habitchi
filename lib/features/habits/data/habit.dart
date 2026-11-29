@@ -77,7 +77,7 @@ class Habit {
     iconKey,
     colorKey,
     categoryKey,
-    Object.hashAll(weekdays),
+    Object.hashAll([...weekdays]..sort()),
   );
 
   bool _sameWeekdays(List<int> left, List<int> right) {

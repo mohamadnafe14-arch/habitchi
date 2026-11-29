@@ -14,6 +14,10 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:habitchi/app/bootstrap/app_initializer.dart' as _i214;
 import 'package:habitchi/app/theme/theme_mode_cubit.dart' as _i757;
 import 'package:habitchi/core/hive/hive_initializer.dart' as _i242;
+import 'package:habitchi/features/habits/data/habit_box_store.dart' as _i739;
+import 'package:habitchi/features/habits/data/habit_repository.dart' as _i695;
+import 'package:habitchi/features/habits/data/habit_repository_impl.dart'
+    as _i772;
 import 'package:habitchi/features/onboarding/presentation/onboarding_cubit.dart'
     as _i225;
 import 'package:habitchi/features/settings/data/settings_repository.dart'
@@ -32,11 +36,15 @@ extension GetItInjectableX on _i174.GetIt {
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     gh.lazySingleton<_i242.HiveInitializer>(() => _i242.HiveInitializer());
+    gh.lazySingleton<_i739.HabitBoxStore>(() => _i739.HabitBoxStore());
     gh.lazySingleton<_i1043.SettingsRepository>(
       () => _i990.SettingsRepositoryImpl(),
     );
     gh.lazySingleton<_i214.AppInitializer>(
       () => _i214.AppInitializer(gh<_i242.HiveInitializer>()),
+    );
+    gh.lazySingleton<_i695.HabitRepository>(
+      () => _i772.HabitRepositoryImpl(gh<_i739.HabitBoxStore>()),
     );
     gh.factory<_i757.ThemeModeCubit>(
       () => _i757.ThemeModeCubit(gh<_i1043.SettingsRepository>()),
