@@ -1,29 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habitchi/main.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:habitchi/app/app.dart';
+import 'package:habitchi/app/bootstrap/app_initializer.dart';
+import 'package:habitchi/app/di/injector.dart';
+import 'package:habitchi/core/constants/hive_box_names.dart';
+import 'package:habitchi/core/hive/hive_initializer.dart';
+import 'package:habitchi/features/settings/data/app_settings.dart';
+import 'package:hive_ce/hive_ce.dart';
+
+import 'helpers/hive_test_helper.dart';
+
+class _FakeAppInitializer implements AppInitializer {
+  @override
+  Future<void> init() async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late Directory dir;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUp(() async {
+    await getIt.reset();
+    configureDependencies();
+    dir = await initTestHive();
+    final box = await Hive.openBox<AppSettings>(HiveBoxNames.settings);
+    getIt<HiveInitializer>().useBoxForTesting(box);
+    await getIt.unregister<AppInitializer>();
+    getIt.registerSingleton<AppInitializer>(_FakeAppInitializer());
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  tearDown(() async {
+    await getIt.reset();
+    await closeTestHive(dir);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('boots into the animated splash', (tester) async {
+    await tester.pumpWidget(const HabitchiApp());
+
+    expect(find.text('HABITCHI'), findsOneWidget);
+    expect(find.text('Build habits. Evolve yourself.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
   });
 }
