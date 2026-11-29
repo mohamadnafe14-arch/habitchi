@@ -1,7 +1,7 @@
 import 'package:habitchi/app/theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Explains that habit features arrive in the next milestone.
+/// Points users toward the now-available habit management screens.
 class HomeEmptyCard extends StatelessWidget {
   const HomeEmptyCard({super.key});
 
@@ -25,7 +25,7 @@ class HomeEmptyCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Habit tracking and analytics arrive in the next milestone.',
+              'Open the Habits tab to create and organize your habits.',
               textAlign: TextAlign.center,
             ),
           ],

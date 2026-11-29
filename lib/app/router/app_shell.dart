@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:habitchi/app/router/app_destination.dart';
+import 'package:habitchi/app/router/route_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bottom navigation shell shared by the main app destinations.
@@ -10,10 +11,8 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).matchedLocation;
-    final selected = appDestinations.indexWhere(
-      (item) => item.path == location,
-    );
+    final section = routeSection(GoRouterState.of(context).matchedLocation);
+    final selected = appDestinations.indexWhere((item) => item.path == section);
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
