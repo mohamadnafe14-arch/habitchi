@@ -7,9 +7,10 @@ import 'package:injectable/injectable.dart';
 /// Cross-cutting Hive CE bootstrap shared by all features.
 @lazySingleton
 class HiveInitializer {
-  HiveInitializer({Box<AppSettings>? settingsBox}) : _box = settingsBox;
-
   Box<AppSettings>? _box;
+
+  /// Test seam: inject an already-open box without running platform init.
+  void useBoxForTesting(Box<AppSettings> box) => _box = box;
 
   Future<void> init() async {
     await Hive.initFlutter();
