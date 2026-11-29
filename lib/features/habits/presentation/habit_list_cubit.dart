@@ -13,12 +13,16 @@ class HabitListCubit extends Cubit<HabitListState> {
 
   final HabitRepository _repository;
 
+  /// Invalidates results from loads superseded by a newer forced refresh.
+  int _loadGeneration = 0;
+
   Future<void> load({bool force = false}) async {
     if (state.status != HabitListStatus.initial && !force) return;
-    if (state.isBusy) return;
+    final generation = ++_loadGeneration;
     emit(state.copyWith(status: HabitListStatus.loading, clearError: true));
     try {
       final result = await _repository.readAll();
+      if (generation != _loadGeneration) return;
       result.fold(
         (failure) => _fail(failure),
         (habits) => emit(
@@ -26,6 +30,7 @@ class HabitListCubit extends Cubit<HabitListState> {
         ),
       );
     } catch (error) {
+      if (generation != _loadGeneration) return;
       _fail(UnexpectedFailure('Habits could not be loaded.', cause: error));
     }
   }

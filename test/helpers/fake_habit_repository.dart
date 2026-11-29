@@ -27,18 +27,21 @@ class FakeHabitRepository implements HabitRepository {
   int deleteCalls = 0;
   Future<void>? saveGate;
   Future<void>? readGate;
+  Future<void>? readAllGate;
   Future<void>? deleteGate;
 
   @override
   Future<Result<List<Habit>>> readAll() async {
     readAllCalls++;
+    final snapshot = [..._habits];
     if (readAllError != null) {
       throw readAllError!;
     }
     if (readAllFailure != null) {
       return Left<Failure, List<Habit>>(readAllFailure!);
     }
-    return Right<Failure, List<Habit>>([..._habits]);
+    if (readAllGate != null) await readAllGate!;
+    return Right<Failure, List<Habit>>(snapshot);
   }
 
   @override
