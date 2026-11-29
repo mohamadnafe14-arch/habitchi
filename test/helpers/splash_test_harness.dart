@@ -62,6 +62,11 @@ Widget buildSplashFlowApp({
       create: (_) => ThemeModeCubit(settings)..initialize(),
       child: const HomePage(),
     ),
+    habitScopeBuilder: (context, state, child) => child,
+    habitListBuilder: (context, state) => const Text('habits'),
+    habitCreateBuilder: (context, state) => const Text('new habit'),
+    habitDetailsBuilder: (context, state) => const Text('habit details'),
+    habitEditBuilder: (context, state) => const Text('edit habit'),
     placeholderBuilder: (context, state) => Text(state.matchedLocation),
   ).create();
   return MaterialApp.router(title: 'Habitchi', routerConfig: router);

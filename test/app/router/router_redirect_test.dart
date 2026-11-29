@@ -29,5 +29,9 @@ void main() {
     test('leaves valid destinations untouched', () {
       expect(RouterRedirect.resolve(RouteNames.home, true), isNull);
     });
+
+    test('leaves nested habit routes untouched for returning users', () {
+      expect(RouterRedirect.resolve(RouteNames.habitCreate, true), isNull);
+    });
   });
 }
