@@ -12,7 +12,7 @@ Android and iOS. This file is the authoritative working agreement for every mile
 - Material widgets come from `package:material_ui/material_ui.dart` on Flutter 3.50.
   `package:flutter/material.dart` is a deprecated shim — do not use it in new code.
 - Flutter Test + Mocktail (+ bloc_test) for tests; GitHub Actions for CI.
-- `package:uuid` for identifiers. Cloud sync is out of scope.
+- `fpdart` for expected application failures. Cloud sync is out of scope.
 
 ## 2. Architecture
 
@@ -28,6 +28,12 @@ Android and iOS. This file is the authoritative working agreement for every mile
   overengineering. Prefer one small class per file.
 - Cubits emit immutable states; repository interfaces exist only where they enable
   meaningful test doubles.
+- Repositories return `Result<T>` (`Either<Failure, T>`) for operations that can fail
+  with expected application errors. Keep the shared typedef and broadly reusable
+  `Failure` types in `core/`; keep feature-specific failures next to their feature.
+- Cubits handle `Left` and `Right` explicitly and expose loading/success/failure states.
+  UI shows meaningful failures and offers retry where recovery is possible. Unexpected
+  exceptions are caught at application or Cubit boundaries, never swallowed.
 
 ## 3. Strict 100-line file limit
 
@@ -81,7 +87,8 @@ and generated-code compatibility before integrating it.
 - Application/bundle id: `com.mohamadnafe14.habitchi`.
 - Provisional design tokens: purple + neon green; subject to later design approval.
 - Fixed predefined habit categories initially; no user-defined categories yet.
-- UUID string identifiers from day one; no cloud sync or Hive encryption in M0.
+- UUID string identifiers are planned for offline records; add `uuid` only when records
+  exist. No cloud sync or Hive encryption in M0.
 - Notifications: inexact scheduling by default in a later milestone, with optional
   exact scheduling only where permitted.
 - Home widgets (later milestones): Android `RemoteViews` (Kotlin), iOS WidgetKit +

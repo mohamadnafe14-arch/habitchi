@@ -5,12 +5,12 @@ import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:habitchi/features/settings/data/settings_repository_impl.dart';
 
 void main() {
-  setUp(() {
-    getIt.reset();
+  setUp(() async {
+    await getIt.reset();
     configureDependencies();
   });
 
-  tearDown(() => getIt.reset());
+  tearDown(() async => getIt.reset());
 
   test('registers the Hive bootstrap as a singleton', () {
     expect(getIt<HiveInitializer>(), same(getIt<HiveInitializer>()));

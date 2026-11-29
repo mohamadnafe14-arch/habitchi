@@ -33,16 +33,16 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     gh.lazySingleton<_i242.HiveInitializer>(() => _i242.HiveInitializer());
     gh.lazySingleton<_i1043.SettingsRepository>(
-      () => _i990.SettingsRepositoryImpl(gh<_i242.HiveInitializer>()),
+      () => _i990.SettingsRepositoryImpl(),
+    );
+    gh.lazySingleton<_i214.AppInitializer>(
+      () => _i214.AppInitializer(gh<_i242.HiveInitializer>()),
     );
     gh.factory<_i757.ThemeModeCubit>(
       () => _i757.ThemeModeCubit(gh<_i1043.SettingsRepository>()),
     );
     gh.factory<_i225.OnboardingCubit>(
       () => _i225.OnboardingCubit(gh<_i1043.SettingsRepository>()),
-    );
-    gh.lazySingleton<_i214.AppInitializer>(
-      () => _i214.AppInitializer(gh<_i242.HiveInitializer>()),
     );
     gh.factory<_i319.SplashCubit>(
       () => _i319.SplashCubit(
