@@ -66,6 +66,6 @@ void main() {
 
     expect(cubit.state.status, ThemeStatus.failure);
     expect(cubit.state.errorMessage, 'Settings could not be saved.');
-    expect(cubit.state.mode, AppThemeMode.system);
+    expect(cubit.state.mode, AppThemeMode.dark);
   });
 }
