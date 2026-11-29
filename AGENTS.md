@@ -78,6 +78,13 @@ dart run tool/check_file_lines.dart
 flutter test
 ```
 
+Generated code is committed. Rebuild and verify it is current before merging:
+
+```sh
+dart run build_runner build
+git diff --exit-code -- lib
+```
+
 Only add dependencies actually required by the current milestone. Defer charts,
 notifications and home-widget packages to their own milestones. Verify new dependency
 and generated-code compatibility before integrating it.

@@ -22,6 +22,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Verify generated code is current
+        run: |
+          dart run build_runner build
+          git diff --exit-code -- lib
+
       - name: Verify formatting
         run: dart format --set-exit-if-changed lib test
 
