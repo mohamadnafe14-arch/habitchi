@@ -1,13 +1,9 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:habitchi/core/constants/type_ids.dart';
 import 'package:habitchi/core/errors/failure.dart';
 import 'package:habitchi/core/errors/storage_failure.dart';
+import 'package:habitchi/core/hive/hive_adapter_registrar.dart';
 import 'package:habitchi/core/hive/hive_initializer.dart';
 import 'package:habitchi/core/result/result.dart';
-import 'package:habitchi/features/habits/data/habit.dart';
-import 'package:habitchi/features/settings/data/app_settings.dart';
-import 'package:habitchi/features/tracking/data/habit_completion.dart';
-import 'package:hive_ce/hive_ce.dart';
 import 'package:injectable/injectable.dart';
 
 /// Runs Hive startup once; failed attempts remain retryable.
@@ -48,15 +44,7 @@ class AppInitializer {
 
   Result<void> _registerAdapters() {
     try {
-      if (!Hive.isAdapterRegistered(TypeIds.appSettings)) {
-        Hive.registerAdapter(AppSettingsAdapter());
-      }
-      if (!Hive.isAdapterRegistered(TypeIds.habit)) {
-        Hive.registerAdapter(HabitAdapter());
-      }
-      if (!Hive.isAdapterRegistered(TypeIds.habitCompletion)) {
-        Hive.registerAdapter(HabitCompletionAdapter());
-      }
+      HiveAdapterRegistrar.registerAdapters();
       return const Right<Failure, void>(null);
     } catch (error) {
       return Left<Failure, void>(
