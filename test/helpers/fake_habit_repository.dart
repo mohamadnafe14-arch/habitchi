@@ -16,6 +16,7 @@ class FakeHabitRepository implements HabitRepository {
   late List<Habit> _habits;
   Failure? readAllFailure;
   Failure? readFailure;
+  Object? readError;
   Failure? saveFailure;
   Object? saveError;
   Failure? deleteFailure;
@@ -48,6 +49,7 @@ class FakeHabitRepository implements HabitRepository {
   Future<Result<Habit>> read(String id) async {
     readCalls++;
     if (readGate != null) await readGate!;
+    if (readError != null) throw readError!;
     if (readFailure != null) return Left<Failure, Habit>(readFailure!);
     for (final habit in _habits) {
       if (habit.id == id) return Right<Failure, Habit>(habit);
