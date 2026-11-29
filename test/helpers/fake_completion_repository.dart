@@ -18,6 +18,8 @@ class FakeCompletionRepository implements CompletionRepository {
   Object? undoError;
   Object? readForDateError;
   Future<void>? completeGate;
+  final Map<String, Future<void>> completeGatesByHabit =
+      <String, Future<void>>{};
   Future<void>? undoGate;
   Future<void>? readForDateGate;
   final List<String> completeDateKeys = <String>[];
@@ -34,7 +36,8 @@ class FakeCompletionRepository implements CompletionRepository {
     String dateKey,
   ) async {
     completeDateKeys.add(dateKey);
-    if (completeGate != null) await completeGate!;
+    final gate = completeGatesByHabit[habitId] ?? completeGate;
+    if (gate != null) await gate;
     if (completeError != null) throw completeError!;
     if (completeFailure != null) return Left(completeFailure!);
     final completion = HabitCompletion(
