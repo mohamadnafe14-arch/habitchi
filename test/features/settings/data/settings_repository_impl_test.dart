@@ -16,7 +16,8 @@ void main() {
   setUp(() async {
     dir = await initTestHive();
     final box = await Hive.openBox<AppSettings>(HiveBoxNames.settings);
-    repository = SettingsRepositoryImpl(HiveInitializer(settingsBox: box));
+    final initializer = HiveInitializer()..useBoxForTesting(box);
+    repository = SettingsRepositoryImpl(initializer);
   });
 
   tearDown(() async => closeTestHive(dir));
