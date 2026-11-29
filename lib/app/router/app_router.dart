@@ -23,10 +23,17 @@ class AppRouter {
   GoRouter create() {
     return GoRouter(
       initialLocation: RouteNames.splash,
-      redirect: (context, state) => RouterRedirect.resolve(
-        state.matchedLocation,
-        settings.read().onboardingComplete,
-      ),
+      redirect: (context, state) async {
+        if (state.matchedLocation == RouteNames.splash) return null;
+        final result = await settings.read();
+        return result.fold(
+          (_) => RouteNames.splash,
+          (settings) => RouterRedirect.resolve(
+            state.matchedLocation,
+            settings.onboardingComplete,
+          ),
+        );
+      },
       routes: <RouteBase>[
         GoRoute(path: RouteNames.splash, builder: splashBuilder),
         GoRoute(path: RouteNames.onboarding, builder: onboardingBuilder),

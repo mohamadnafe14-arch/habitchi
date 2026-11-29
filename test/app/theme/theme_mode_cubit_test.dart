@@ -1,7 +1,9 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:habitchi/app/theme/theme_mode_cubit.dart';
 import 'package:habitchi/app/theme/theme_mode_state.dart';
+import 'package:habitchi/core/errors/failure.dart';
+import 'package:habitchi/core/errors/storage_failure.dart';
 import 'package:habitchi/features/settings/data/app_settings.dart';
 import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,21 +16,56 @@ void main() {
   setUp(() {
     settings = MockSettingsRepository();
     registerFallbackValue(AppSettings.initial);
-    when(() => settings.read()).thenReturn(AppSettings.initial);
-    when(() => settings.write(any())).thenAnswer((_) async {});
+    when(
+      () => settings.read(),
+    ).thenAnswer((_) async => Right<Failure, AppSettings>(AppSettings.initial));
+    when(() => settings.write(any()))
+        .thenAnswer((_) async => const Right<Failure, void>(null));
   });
 
-  blocTest<ThemeModeCubit, ThemeModeState>(
-    'starts from the persisted system preference',
-    build: () => ThemeModeCubit(settings),
-    expect: () => <ThemeModeState>[],
-  );
+  test('restores the persisted theme on initialization', () async {
+    when(() => settings.read()).thenAnswer(
+      (_) async => Right<Failure, AppSettings>(
+        AppSettings.initial.copyWith(themeModeIndex: 2),
+      ),
+    );
+    final cubit = ThemeModeCubit(settings);
 
-  blocTest<ThemeModeCubit, ThemeModeState>(
-    'emits and persists the selected theme',
-    build: () => ThemeModeCubit(settings),
-    act: (cubit) => cubit.setMode(AppThemeMode.dark),
-    expect: () => [ThemeModeState(AppThemeMode.dark)],
-    verify: (_) => verify(() => settings.write(any())).called(1),
-  );
+    await cubit.initialize();
+
+    expect(cubit.state.mode, AppThemeMode.dark);
+    expect(cubit.state.status, ThemeStatus.ready);
+  });
+
+  test('persists the selected theme mode', () async {
+    final cubit = ThemeModeCubit(settings);
+    await cubit.initialize();
+
+    await cubit.setMode(AppThemeMode.light);
+
+    expect(cubit.state.mode, AppThemeMode.light);
+    verify(
+      () => settings.write(
+        captureAny<AppSettings>(
+          that: predicate((AppSettings value) => value.themeModeIndex == 1),
+        ),
+      ),
+    ).called(1);
+  });
+
+  test('exposes a failure state when persistence fails', () async {
+    when(() => settings.write(any())).thenAnswer(
+      (_) async => Left<Failure, void>(
+        const StorageFailure('Settings could not be saved.'),
+      ),
+    );
+    final cubit = ThemeModeCubit(settings);
+    await cubit.initialize();
+
+    await cubit.setMode(AppThemeMode.dark);
+
+    expect(cubit.state.status, ThemeStatus.failure);
+    expect(cubit.state.errorMessage, 'Settings could not be saved.');
+    expect(cubit.state.mode, AppThemeMode.system);
+  });
 }

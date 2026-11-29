@@ -40,11 +40,11 @@ dependencies:
   injectable: ^3.0.0
   # Navigation and deep links.
   go_router: ^18.1.4
+  # Functional error handling.
+  fpdart: ^1.2.0
   # Offline-first persistence.
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.6.0
-  # Stable identifiers for offline records.
-  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:

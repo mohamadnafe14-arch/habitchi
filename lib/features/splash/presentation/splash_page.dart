@@ -13,7 +13,7 @@ class SplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<SplashCubit, SplashState>(
       listener: (context, state) {
-        if (!state.ready) return;
+        if (state.status != SplashStatus.ready) return;
         final target = state.onboardingComplete
             ? RouteNames.home
             : RouteNames.onboarding;
