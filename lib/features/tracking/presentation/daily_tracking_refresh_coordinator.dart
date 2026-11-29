@@ -19,6 +19,7 @@ class DailyTrackingRefreshCoordinator {
   Timer? _timer;
   int _generation = 0;
   Future<void>? _ordinary;
+  String? _ordinaryDateKey;
   bool _closed = false;
 
   Future<void> start() async {
@@ -33,14 +34,18 @@ class DailyTrackingRefreshCoordinator {
 
   Future<void> refresh() {
     if (_closed) return Future<void>.value();
-    final existing = _ordinary;
-    if (existing != null) return existing;
-    final generation = ++_generation;
     final dateKey = LocalDateKeys.from(_today.now());
+    final existing = _ordinary;
+    if (existing != null && _ordinaryDateKey == dateKey) return existing;
+    final generation = ++_generation;
     final future = _refresh(generation, dateKey, false);
     _ordinary = future;
+    _ordinaryDateKey = dateKey;
     return future.whenComplete(() {
-      if (identical(_ordinary, future)) _ordinary = null;
+      if (identical(_ordinary, future)) {
+        _ordinary = null;
+        _ordinaryDateKey = null;
+      }
     });
   }
 
