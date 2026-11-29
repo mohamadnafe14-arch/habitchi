@@ -41,6 +41,8 @@ import 'package:habitchi/features/tracking/data/completion_writer.dart'
 import 'package:habitchi/features/tracking/data/habit_completion_box_store.dart'
     as _i158;
 import 'package:habitchi/features/tracking/data/today_provider.dart' as _i313;
+import 'package:habitchi/features/tracking/presentation/daily_tracking_cubit.dart'
+    as _i658;
 import 'package:injectable/injectable.dart' as _i526;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -94,6 +96,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i319.SplashCubit(
         gh<_i214.AppInitializer>(),
         gh<_i1043.SettingsRepository>(),
+      ),
+    );
+    gh.factory<_i658.DailyTrackingCubit>(
+      () => _i658.DailyTrackingCubit(
+        gh<_i695.HabitRepository>(),
+        gh<_i687.CompletionRepository>(),
+        gh<_i313.TodayProvider>(),
       ),
     );
     return this;
