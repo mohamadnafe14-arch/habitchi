@@ -13,7 +13,7 @@ class HabitInput {
     this.description = '',
     this.iconKey = HabitIconKeys.bolt,
     this.colorKey = HabitColorKeys.purple,
-    this.categoryKey = 'health',
+    this.categoryKey = HabitCategoryKeys.health,
     this.weekdays = const <int>{},
   });
 
@@ -43,9 +43,11 @@ class HabitInput {
   }
 
   Result<Habit> toHabit({String? id}) {
+    final resolvedId = id ?? const Uuid().v4();
     final name = this.name.trim();
     final description = this.description.trim();
     final failure = validateHabitFields(
+      id: resolvedId,
       name: name,
       description: description,
       iconKey: iconKey,
@@ -57,7 +59,7 @@ class HabitInput {
     final days = [...weekdays]..sort();
     return Right<Failure, Habit>(
       Habit(
-        id: id ?? const Uuid().v4(),
+        id: resolvedId,
         name: name,
         description: description,
         iconKey: iconKey,

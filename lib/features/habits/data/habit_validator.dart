@@ -4,6 +4,7 @@ import 'package:habitchi/features/habits/data/habit_options.dart';
 
 /// Validates persisted and user-supplied habit fields consistently.
 Failure? validateHabitFields({
+  required String id,
   required String name,
   required String description,
   required String iconKey,
@@ -13,15 +14,20 @@ Failure? validateHabitFields({
 }) {
   final trimmedName = name.trim();
   final trimmedDescription = description.trim();
+  if (id.trim().isEmpty) {
+    return const ValidationFailure('Habit id is missing.');
+  }
   if (trimmedName.isEmpty) {
     return const ValidationFailure('Enter a habit name.');
   }
   if (trimmedName.length > 60) {
-    return const ValidationFailure('Keep the habit name under 60 characters.');
+    return const ValidationFailure(
+      'Keep the habit name to 60 characters or fewer.',
+    );
   }
   if (trimmedDescription.length > 240) {
     return const ValidationFailure(
-      'Keep the description under 240 characters.',
+      'Keep the description to 240 characters or fewer.',
     );
   }
   if (!HabitIconKeys.all.contains(iconKey)) {

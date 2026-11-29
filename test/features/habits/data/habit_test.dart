@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habitchi/features/habits/data/habit_input.dart';
+import 'package:habitchi/features/habits/data/habit_options.dart';
 
 import '../../../helpers/habit_test_data.dart';
 
@@ -18,5 +20,9 @@ void main() {
 
     expect(renamed.id, 'stable-id');
     expect(renamed.name, 'Renamed');
+  });
+
+  test('default input uses the fixed health category key', () {
+    expect(const HabitInput().categoryKey, HabitCategoryKeys.health);
   });
 }
