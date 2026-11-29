@@ -8,8 +8,24 @@ enum HabitCategory {
   other,
 }
 
+abstract final class HabitCategoryKeys {
+  static const String health = 'health';
+  static const String learning = 'learning';
+  static const String fitness = 'fitness';
+  static const String mindfulness = 'mindfulness';
+  static const String productivity = 'productivity';
+  static const String other = 'other';
+}
+
 extension HabitCategoryX on HabitCategory {
-  String get key => name;
+  String get key => switch (this) {
+    HabitCategory.health => HabitCategoryKeys.health,
+    HabitCategory.learning => HabitCategoryKeys.learning,
+    HabitCategory.fitness => HabitCategoryKeys.fitness,
+    HabitCategory.mindfulness => HabitCategoryKeys.mindfulness,
+    HabitCategory.productivity => HabitCategoryKeys.productivity,
+    HabitCategory.other => HabitCategoryKeys.other,
+  };
 
   String get label => switch (this) {
     HabitCategory.health => 'Health',

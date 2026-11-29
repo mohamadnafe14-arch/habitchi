@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:habitchi/core/constants/hive_box_names.dart';
 import 'package:habitchi/core/errors/failure.dart';
 import 'package:habitchi/core/errors/storage_failure.dart';
+import 'package:habitchi/core/errors/validation_failure.dart';
 import 'package:habitchi/core/result/result.dart';
 import 'package:habitchi/features/habits/data/habit.dart';
 import 'package:hive_ce/hive_ce.dart';
@@ -38,7 +39,18 @@ class HabitBoxStore {
     final opened = await open();
     return opened.fold((failure) => Left<Failure, List<Habit>>(failure), (box) {
       try {
-        return Right<Failure, List<Habit>>(box.values.toList());
+        final habits = <Habit>[];
+        for (final key in box.keys) {
+          final habit = box.get(key);
+          if (habit == null) continue;
+          if (key is! String || habit.id != key) {
+            return const Left<Failure, List<Habit>>(
+              ValidationFailure('Habit id does not match its storage key.'),
+            );
+          }
+          habits.add(habit);
+        }
+        return Right<Failure, List<Habit>>(habits);
       } catch (error) {
         return Left<Failure, List<Habit>>(_failure('readAll', error));
       }

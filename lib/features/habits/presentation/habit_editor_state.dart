@@ -7,6 +7,7 @@ enum HabitEditorStatus {
   editing,
   saving,
   loadFailure,
+  notFound,
   saveFailure,
   saved,
 }
@@ -26,6 +27,10 @@ class HabitEditorState {
 
   bool get isBusy =>
       status == HabitEditorStatus.loading || status == HabitEditorStatus.saving;
+
+  bool get isFormEditable =>
+      status == HabitEditorStatus.editing ||
+      status == HabitEditorStatus.saveFailure;
 
   bool get isEditingExisting => existingId != null;
 

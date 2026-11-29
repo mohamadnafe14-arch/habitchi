@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:fpdart/fpdart.dart';
 import 'package:habitchi/core/errors/failure.dart';
+import 'package:habitchi/core/errors/validation_failure.dart';
 import 'package:habitchi/core/result/result.dart';
 import 'package:habitchi/features/habits/data/habit.dart';
 import 'package:habitchi/features/habits/data/habit_box_store.dart';
@@ -42,6 +43,11 @@ class HabitRepositoryImpl implements HabitRepository {
     return found.fold((failure) => Left<Failure, Habit>(failure), (habit) {
       if (habit == null) {
         return Left<Failure, Habit>(HabitNotFoundFailure(id));
+      }
+      if (habit.id != id) {
+        return const Left<Failure, Habit>(
+          ValidationFailure('Habit id does not match its storage key.'),
+        );
       }
       final validation = _validate(habit);
       if (validation != null) return Left<Failure, Habit>(validation);
@@ -91,6 +97,7 @@ class HabitRepositoryImpl implements HabitRepository {
 
   Failure? _validate(Habit habit) {
     return validateHabitFields(
+      id: habit.id,
       name: habit.name,
       description: habit.description,
       iconKey: habit.iconKey,

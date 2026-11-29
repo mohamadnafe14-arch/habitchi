@@ -27,7 +27,7 @@ class _HabitListPageState extends State<HabitListPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Habits')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go(RouteNames.habitCreate),
+        onPressed: () => context.push(RouteNames.habitCreate),
         child: const Icon(Icons.add),
       ),
       body: BlocBuilder<HabitListCubit, HabitListState>(
@@ -52,7 +52,7 @@ class _HabitListPageState extends State<HabitListPage> {
                 HabitListTile(
                   habit: habit,
                   onTap: () =>
-                      context.go(RouteNames.habitDetailsPath(habit.id)),
+                      context.push(RouteNames.habitDetailsPath(habit.id)),
                 ),
             ],
           );

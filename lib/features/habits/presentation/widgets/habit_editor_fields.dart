@@ -10,10 +10,12 @@ class HabitEditorFields extends StatelessWidget {
     super.key,
     required this.input,
     required this.cubit,
+    this.enabled = true,
   });
 
   final HabitInput input;
   final HabitEditorCubit cubit;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -24,18 +26,21 @@ class HabitEditorFields extends StatelessWidget {
       children: <Widget>[
         TextFormField(
           initialValue: input.name,
+          enabled: enabled,
           decoration: const InputDecoration(labelText: 'Name'),
           onChanged: cubit.setName,
         ),
         const SizedBox(height: 16),
         TextFormField(
           initialValue: input.description,
+          enabled: enabled,
           decoration: const InputDecoration(labelText: 'Description'),
           maxLines: 3,
           onChanged: cubit.setDescription,
         ),
         const SizedBox(height: 16),
         _dropdown<String>(
+          enabled: enabled,
           label: 'Icon',
           value: input.iconKey,
           values: [...HabitIconKeys.all]..sort(),
@@ -43,6 +48,7 @@ class HabitEditorFields extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _dropdown<String>(
+          enabled: enabled,
           label: 'Color',
           value: input.colorKey,
           values: [...HabitColorKeys.all]..sort(),
@@ -50,6 +56,7 @@ class HabitEditorFields extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _dropdown<HabitCategory>(
+          enabled: enabled,
           label: 'Category',
           value: category,
           values: HabitCategory.values,
@@ -60,6 +67,7 @@ class HabitEditorFields extends StatelessWidget {
         const Text('Repeat on'),
         const SizedBox(height: 8),
         HabitWeekdayPicker(
+          enabled: enabled,
           selected: input.weekdays,
           onToggle: cubit.toggleWeekday,
         ),
@@ -68,6 +76,7 @@ class HabitEditorFields extends StatelessWidget {
   }
 
   Widget _dropdown<T>({
+    required bool enabled,
     required String label,
     required T value,
     required List<T> values,
@@ -77,6 +86,8 @@ class HabitEditorFields extends StatelessWidget {
     final describe = labelOf ?? (item) => '$item';
     return DropdownButtonFormField<T>(
       initialValue: value,
+      disabledHint: Text(describe(value)),
+      enabled: enabled,
       decoration: InputDecoration(labelText: label),
       items: [
         for (final item in values)
