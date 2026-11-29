@@ -13,14 +13,9 @@ void main() {
       expect(LocalDateKeys.from(DateTime(2026, 1, 1, 0, 1)), '2026-01-01');
     });
 
-    test('never derives the key from the UTC instant', () {
-      final local = DateTime(2026, 1, 1, 0, 1);
-      expect(
-        LocalDateKeys.from(local),
-        '${local.year.toString().padLeft(4, '0')}-'
-        '${local.month.toString().padLeft(2, '0')}-'
-        '${local.day.toString().padLeft(2, '0')}',
-      );
+    test('does not derive the key from a UTC instant', () {
+      expect(LocalDateKeys.from(DateTime(2026, 1, 1, 0, 1)), '2026-01-01');
+      expect(LocalDateKeys.tryParse('2026-01-01T00:00:00Z'), isNull);
     });
 
     test('parses valid keys', () {
@@ -40,6 +35,7 @@ void main() {
         '2026-02-30',
         '2025-02-29',
         '0000-01-01',
+        '10000-01-01',
         '2026-01-01T00:00:00Z',
       ];
       for (final key in invalid) {
@@ -47,6 +43,14 @@ void main() {
         expect(LocalDateKeys.tryParse(key), isNull, reason: key);
       }
       expect(() => LocalDateKeys.parse('2026-02-30'), throwsFormatException);
+    });
+
+    test('rejects years the key format cannot represent', () {
+      expect(
+        () => LocalDateKeys.from(DateTime(10000, 1, 1)),
+        throwsArgumentError,
+      );
+      expect(() => LocalDateKeys.from(DateTime(0, 1, 1)), throwsArgumentError);
     });
 
     test('maps weekdays from Monday 1 through Sunday 7', () {

@@ -65,4 +65,22 @@ void main() {
     expect(blocked, isA<HabitNotFoundFailure>());
     expect(completionsValueOf(await completions.readAll()), hasLength(1));
   });
+
+  test(
+    'repeating a retained completion after deletion is idempotent',
+    () async {
+      final habit = habitValueOf(await habits.create(validHabitInput()));
+      final completion = completionValueOf(
+        await completions.complete(habit.id, completionTestDate),
+      );
+
+      await habits.delete(habit.id);
+      final repeated = completionValueOf(
+        await completions.complete(habit.id, completionTestDate),
+      );
+
+      expect(repeated, completion);
+      expect(completionsValueOf(await completions.readAll()), hasLength(1));
+    },
+  );
 }
