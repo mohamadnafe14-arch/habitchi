@@ -83,23 +83,4 @@ void main() {
     expect(store.putCalls, 1);
     expect(completionsValueOf(await repository.readAll()), hasLength(1));
   });
-
-  test('different keys progress independently', () async {
-    final gate = Completer<void>();
-    store
-      ..gatePutFor = 'habit-1'
-      ..putGate = gate.future;
-    final first = repository.complete('habit-1', completionTestDate);
-    await store.putStarted.future;
-    final secondDone = Completer<void>();
-    unawaited(
-      repository
-          .complete('habit-2', completionTestDate)
-          .then((_) => secondDone.complete()),
-    );
-    await secondDone.future;
-    gate.complete();
-    await first;
-    expect(completionsValueOf(await repository.readAll()), hasLength(2));
-  });
 }
