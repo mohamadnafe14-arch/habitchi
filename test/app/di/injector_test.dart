@@ -13,6 +13,7 @@ import 'package:habitchi/features/tracking/data/completion_repository.dart';
 import 'package:habitchi/features/tracking/data/completion_repository_impl.dart';
 import 'package:habitchi/features/tracking/data/habit_completion_box_store.dart';
 import 'package:habitchi/features/tracking/data/today_provider.dart';
+import 'package:habitchi/features/tracking/presentation/daily_tracking_cubit.dart';
 
 void main() {
   setUp(() async {
@@ -54,5 +55,12 @@ void main() {
   test('creates fresh habit Cubits', () {
     expect(getIt<HabitListCubit>(), isNot(same(getIt<HabitListCubit>())));
     expect(getIt<HabitEditorCubit>(), isNot(same(getIt<HabitEditorCubit>())));
+  });
+
+  test('creates a fresh daily tracking Cubit', () {
+    expect(
+      getIt<DailyTrackingCubit>(),
+      isNot(same(getIt<DailyTrackingCubit>())),
+    );
   });
 }
