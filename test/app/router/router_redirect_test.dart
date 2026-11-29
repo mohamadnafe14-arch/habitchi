@@ -8,6 +8,10 @@ void main() {
       expect(RouterRedirect.resolve(RouteNames.splash, false), isNull);
     });
 
+    test('keeps the splash route reachable for returning users', () {
+      expect(RouterRedirect.resolve(RouteNames.splash, true), isNull);
+    });
+
     test('sends new users to onboarding', () {
       expect(
         RouterRedirect.resolve(RouteNames.home, false),
