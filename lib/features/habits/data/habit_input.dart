@@ -67,4 +67,26 @@ class HabitInput {
       ),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HabitInput &&
+        other.name == name &&
+        other.description == description &&
+        other.iconKey == iconKey &&
+        other.colorKey == colorKey &&
+        other.categoryKey == categoryKey &&
+        other.weekdays.length == weekdays.length &&
+        other.weekdays.every(weekdays.contains);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    name,
+    description,
+    iconKey,
+    colorKey,
+    categoryKey,
+    Object.hashAll([...weekdays]..sort()),
+  );
 }

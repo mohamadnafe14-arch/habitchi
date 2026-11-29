@@ -4,6 +4,8 @@ import 'package:habitchi/core/hive/hive_initializer.dart';
 import 'package:habitchi/features/habits/data/habit_box_store.dart';
 import 'package:habitchi/features/habits/data/habit_repository.dart';
 import 'package:habitchi/features/habits/data/habit_repository_impl.dart';
+import 'package:habitchi/features/habits/presentation/habit_editor_cubit.dart';
+import 'package:habitchi/features/habits/presentation/habit_list_cubit.dart';
 import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:habitchi/features/settings/data/settings_repository_impl.dart';
 
@@ -29,5 +31,10 @@ void main() {
 
   test('binds the habit repository implementation to its contract', () {
     expect(getIt<HabitRepository>(), isA<HabitRepositoryImpl>());
+  });
+
+  test('creates fresh habit Cubits', () {
+    expect(getIt<HabitListCubit>(), isNot(same(getIt<HabitListCubit>())));
+    expect(getIt<HabitEditorCubit>(), isNot(same(getIt<HabitEditorCubit>())));
   });
 }
