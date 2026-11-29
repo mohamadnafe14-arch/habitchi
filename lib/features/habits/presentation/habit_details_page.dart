@@ -6,6 +6,7 @@ import 'package:habitchi/app/router/route_names.dart';
 import 'package:habitchi/features/habits/data/habit.dart';
 import 'package:habitchi/features/habits/presentation/habit_list_cubit.dart';
 import 'package:habitchi/features/habits/presentation/habit_list_state.dart';
+import 'package:habitchi/features/habits/presentation/widgets/habit_delete_dialog.dart';
 import 'package:habitchi/features/habits/presentation/widgets/habit_details_body.dart';
 import 'package:habitchi/features/habits/presentation/widgets/habit_failure_view.dart';
 import 'package:habitchi/features/habits/presentation/widgets/habit_missing_view.dart';
@@ -22,6 +23,8 @@ class HabitDetailsPage extends StatefulWidget {
 }
 
 class _HabitDetailsPageState extends State<HabitDetailsPage> {
+  bool _deleting = false;
+
   @override
   void initState() {
     super.initState();
@@ -29,26 +32,25 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
   }
 
   Future<void> _delete(Habit habit) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete habit?'),
-        content: Text('Delete “${habit.name}”? This cannot be undone.'),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
+    if (_deleting) return;
+    final confirmed = await showHabitDeleteDialog(context, habit.name);
     if (confirmed != true || !mounted) return;
-    final deleted = await context.read<HabitListCubit>().delete(habit.id);
+    setState(() => _deleting = true);
+    bool deleted;
+    try {
+      deleted = await context.read<HabitListCubit>().delete(habit.id);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
     if (deleted && mounted) context.go(RouteNames.habits);
+  }
+
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.go(RouteNames.habits);
   }
 
   @override
@@ -56,18 +58,30 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
     final cubit = context.read<HabitListCubit>();
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: _back,
+          icon: const Icon(Icons.arrow_back),
+        ),
         title: const Text('Habit details'),
         actions: <Widget>[
           IconButton(
-            onPressed: () => context.go(RouteNames.habitEditPath(widget.id)),
+            onPressed: () => context.push(RouteNames.habitEditPath(widget.id)),
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
-            onPressed: () {
-              final habit = cubit.find(widget.id);
-              if (habit != null) unawaited(_delete(habit));
-            },
-            icon: const Icon(Icons.delete_outline),
+            onPressed: _deleting
+                ? null
+                : () {
+                    final habit = cubit.find(widget.id);
+                    if (habit != null) unawaited(_delete(habit));
+                  },
+            icon: _deleting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete_outline),
           ),
         ],
       ),

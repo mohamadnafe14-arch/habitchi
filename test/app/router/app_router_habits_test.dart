@@ -54,4 +54,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('edit habit-1'), findsOneWidget);
   });
+
+  testWidgets('nested habit routes select the Habits destination', (
+    tester,
+  ) async {
+    final router = _router();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    for (final location in <String>[
+      RouteNames.habitCreate,
+      RouteNames.habitDetailsPath('habit-1'),
+      RouteNames.habitEditPath('habit-1'),
+    ]) {
+      router.go(location);
+      await tester.pumpAndSettle();
+      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(bar.selectedIndex, 1, reason: location);
+    }
+  });
 }

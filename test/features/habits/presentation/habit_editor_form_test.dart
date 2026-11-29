@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitchi/core/errors/validation_failure.dart';
 import 'package:habitchi/features/habits/data/habit.dart';
+import 'package:habitchi/features/habits/data/habit_failure.dart';
 import 'package:habitchi/features/habits/data/habit_input.dart';
 import 'package:habitchi/features/habits/presentation/habit_editor_cubit.dart';
 import 'package:habitchi/features/habits/presentation/habit_editor_state.dart';
@@ -65,5 +68,27 @@ void main() {
 
     expect(cubit.state.status, HabitEditorStatus.loadFailure);
     expect(cubit.state.errorMessage, 'Missing habit.');
+  });
+
+  test('startEdit maps a missing habit to notFound', () async {
+    repository.readFailure = const HabitNotFoundFailure('missing');
+    final cubit = HabitEditorCubit(repository);
+
+    await cubit.startEdit('missing');
+
+    expect(cubit.state.status, HabitEditorStatus.notFound);
+  });
+
+  test('startEdit ignores repeated calls while loading', () async {
+    final gate = Completer<void>();
+    repository.readGate = gate.future;
+    final cubit = HabitEditorCubit(repository);
+
+    final first = cubit.startEdit('habit-1');
+    await cubit.startEdit('habit-1');
+    gate.complete();
+    await first;
+
+    expect(repository.readCalls, 1);
   });
 }

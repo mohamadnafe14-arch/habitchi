@@ -21,6 +21,13 @@ class FakeHabitRepository implements HabitRepository {
   Failure? deleteFailure;
   Object? readAllError;
   int readAllCalls = 0;
+  int readCalls = 0;
+  int createCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
+  Future<void>? saveGate;
+  Future<void>? readGate;
+  Future<void>? deleteGate;
 
   @override
   Future<Result<List<Habit>>> readAll() async {
@@ -36,6 +43,8 @@ class FakeHabitRepository implements HabitRepository {
 
   @override
   Future<Result<Habit>> read(String id) async {
+    readCalls++;
+    if (readGate != null) await readGate!;
     if (readFailure != null) return Left<Failure, Habit>(readFailure!);
     for (final habit in _habits) {
       if (habit.id == id) return Right<Failure, Habit>(habit);
@@ -45,6 +54,8 @@ class FakeHabitRepository implements HabitRepository {
 
   @override
   Future<Result<Habit>> create(HabitInput input) async {
+    createCalls++;
+    if (saveGate != null) await saveGate!;
     if (saveError != null) throw saveError!;
     if (saveFailure != null) return Left<Failure, Habit>(saveFailure!);
     return input.toHabit().fold((failure) => Left<Failure, Habit>(failure), (
@@ -58,6 +69,9 @@ class FakeHabitRepository implements HabitRepository {
 
   @override
   Future<Result<Habit>> update(String id, HabitInput input) async {
+    updateCalls++;
+    if (saveGate != null) await saveGate!;
+    if (saveError != null) throw saveError!;
     if (saveFailure != null) return Left<Failure, Habit>(saveFailure!);
     final existing = await read(id);
     return existing.fold((failure) => Left<Failure, Habit>(failure), (habit) {
@@ -74,6 +88,8 @@ class FakeHabitRepository implements HabitRepository {
 
   @override
   Future<Result<void>> delete(String id) async {
+    deleteCalls++;
+    if (deleteGate != null) await deleteGate!;
     if (deleteFailure != null) return Left<Failure, void>(deleteFailure!);
     final existing = await read(id);
     return existing.fold((failure) => Left<Failure, void>(failure), (habit) {

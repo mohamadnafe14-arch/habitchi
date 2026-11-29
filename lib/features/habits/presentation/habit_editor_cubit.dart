@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:habitchi/core/errors/failure.dart';
 import 'package:habitchi/core/errors/unexpected_failure.dart';
+import 'package:habitchi/features/habits/data/habit_failure.dart';
 import 'package:habitchi/features/habits/data/habit_input.dart';
 import 'package:habitchi/features/habits/data/habit_repository.dart';
+import 'package:habitchi/features/habits/presentation/habit_editor_input.dart';
 import 'package:habitchi/features/habits/presentation/habit_editor_state.dart';
 import 'package:injectable/injectable.dart';
 
@@ -13,33 +15,35 @@ class HabitEditorCubit extends Cubit<HabitEditorState> {
 
   final HabitRepository _repository;
 
-  void startCreate() => emit(
-    state.copyWith(
-      status: HabitEditorStatus.editing,
-      clearExistingId: true,
-      input: const HabitInput(),
-      clearError: true,
-    ),
-  );
+  void startCreate() {
+    if (state.isBusy) return;
+    emit(
+      state.copyWith(
+        status: HabitEditorStatus.editing,
+        clearExistingId: true,
+        input: const HabitInput(),
+        clearError: true,
+      ),
+    );
+  }
 
   Future<void> startEdit(String id) async {
+    if (state.isBusy || state.status == HabitEditorStatus.saved) return;
     emit(state.copyWith(status: HabitEditorStatus.loading, clearError: true));
     try {
       final result = await _repository.read(id);
       result.fold(
-        (failure) => _fail(HabitEditorStatus.loadFailure, failure),
+        (failure) => _fail(
+          failure is HabitNotFoundFailure
+              ? HabitEditorStatus.notFound
+              : HabitEditorStatus.loadFailure,
+          failure,
+        ),
         (habit) => emit(
           state.copyWith(
             status: HabitEditorStatus.editing,
             existingId: habit.id,
-            input: HabitInput(
-              name: habit.name,
-              description: habit.description,
-              iconKey: habit.iconKey,
-              colorKey: habit.colorKey,
-              categoryKey: habit.categoryKey,
-              weekdays: habit.weekdays.toSet(),
-            ),
+            input: inputFromHabit(habit),
             clearError: true,
           ),
         ),
@@ -71,15 +75,18 @@ class HabitEditorCubit extends Cubit<HabitEditorState> {
   }
 
   Future<void> save() async {
-    if (state.isBusy || state.status == HabitEditorStatus.saved) return;
+    if (!state.isFormEditable) return;
+    final input = state.input;
+    final existingId = state.existingId;
     emit(state.copyWith(status: HabitEditorStatus.saving, clearError: true));
     try {
-      final result = state.isEditingExisting
-          ? await _repository.update(state.existingId!, state.input)
-          : await _repository.create(state.input);
+      final result = existingId == null
+          ? await _repository.create(input)
+          : await _repository.update(existingId, input);
       result.fold(
         (failure) => _fail(HabitEditorStatus.saveFailure, failure),
-        (_) => emit(state.copyWith(status: HabitEditorStatus.saved)),
+        (_) =>
+            emit(state.copyWith(status: HabitEditorStatus.saved, input: input)),
       );
     } catch (error) {
       _fail(
@@ -89,13 +96,16 @@ class HabitEditorCubit extends Cubit<HabitEditorState> {
     }
   }
 
-  void _update(HabitInput input) => emit(
-    state.copyWith(
-      status: HabitEditorStatus.editing,
-      input: input,
-      clearError: true,
-    ),
-  );
+  void _update(HabitInput input) {
+    if (!state.isFormEditable) return;
+    emit(
+      state.copyWith(
+        status: HabitEditorStatus.editing,
+        input: input,
+        clearError: true,
+      ),
+    );
+  }
 
   void _fail(HabitEditorStatus status, Failure failure) =>
       emit(state.copyWith(status: status, errorMessage: failure.message));

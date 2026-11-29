@@ -52,4 +52,23 @@ void main() {
     expect(find.text('Unreadable habits.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
+
+  testWidgets('tapping Retry performs a new read', (tester) async {
+    final repository = FakeHabitRepository()
+      ..readAllFailure = const ValidationFailure('Unreadable habits.');
+    final cubit = HabitListCubit(repository);
+
+    await pumpTestApp(
+      tester,
+      BlocProvider.value(value: cubit, child: const HabitListPage()),
+    );
+    await tester.pumpAndSettle();
+    repository.readAllFailure = null;
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(repository.readAllCalls, 2);
+    expect(find.text('No habits yet. Add your first one.'), findsOneWidget);
+  });
 }

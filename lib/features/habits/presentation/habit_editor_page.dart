@@ -8,6 +8,7 @@ import 'package:habitchi/features/habits/presentation/habit_editor_state.dart';
 import 'package:habitchi/features/habits/presentation/habit_list_cubit.dart';
 import 'package:habitchi/features/habits/presentation/widgets/habit_editor_fields.dart';
 import 'package:habitchi/features/habits/presentation/widgets/habit_failure_view.dart';
+import 'package:habitchi/features/habits/presentation/widgets/habit_missing_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Create/edit screen with a single save action.
@@ -28,7 +29,18 @@ class HabitEditorPage extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<HabitEditorCubit>();
         return Scaffold(
-          appBar: AppBar(title: Text(edit ? 'Edit habit' : 'New habit')),
+          appBar: AppBar(
+            title: Text(edit ? 'Edit habit' : 'New habit'),
+            actions: <Widget>[
+              TextButton(
+                onPressed:
+                    state.isBusy || state.status == HabitEditorStatus.saved
+                    ? null
+                    : () => _leave(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -40,6 +52,14 @@ class HabitEditorPage extends StatelessWidget {
     );
   }
 
+  void _leave(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.go(RouteNames.habits);
+  }
+
   Widget _body(
     BuildContext context,
     HabitEditorState state,
@@ -47,6 +67,9 @@ class HabitEditorPage extends StatelessWidget {
   ) {
     if (state.status == HabitEditorStatus.loading) {
       return const Center(child: CircularProgressIndicator());
+    }
+    if (state.status == HabitEditorStatus.notFound) {
+      return HabitMissingView(onBack: () => context.go(RouteNames.habits));
     }
     if (state.status == HabitEditorStatus.loadFailure) {
       return HabitFailureView(
@@ -62,11 +85,21 @@ class HabitEditorPage extends StatelessWidget {
             message: state.errorMessage ?? 'Habit could not be saved.',
             onRetry: cubit.save,
           ),
-        HabitEditorFields(input: state.input, cubit: cubit),
+        HabitEditorFields(
+          input: state.input,
+          cubit: cubit,
+          enabled: state.isFormEditable,
+        ),
         const SizedBox(height: 24),
         FilledButton(
-          onPressed: state.isBusy ? null : () => unawaited(cubit.save()),
-          child: Text(state.isBusy ? 'Saving…' : 'Save habit'),
+          onPressed: state.isFormEditable
+              ? () => unawaited(cubit.save())
+              : null,
+          child: Text(switch (state.status) {
+            HabitEditorStatus.saving => 'Saving…',
+            HabitEditorStatus.saved => 'Saved',
+            _ => 'Save habit',
+          }),
         ),
       ],
     );

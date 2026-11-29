@@ -7,10 +7,12 @@ class HabitWeekdayPicker extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onToggle,
+    this.enabled = true,
   });
 
   final Set<int> selected;
   final void Function(int day) onToggle;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +23,7 @@ class HabitWeekdayPicker extends StatelessWidget {
           FilterChip(
             label: Text(HabitWeekdays.label(day)),
             selected: selected.contains(day),
-            onSelected: (_) => onToggle(day),
+            onSelected: enabled ? (_) => onToggle(day) : null,
           ),
       ],
     );
