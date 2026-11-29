@@ -15,7 +15,6 @@ import 'package:habitchi/features/onboarding/presentation/onboarding_page.dart';
 import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:habitchi/features/splash/presentation/splash_cubit.dart';
 import 'package:habitchi/features/splash/presentation/splash_page.dart';
-import 'package:habitchi/features/tracking/presentation/daily_tracking_cubit.dart';
 import 'package:habitchi/shared/widgets/placeholder_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,10 +30,7 @@ GoRouter createAppRouter() {
       create: (_) => getIt<OnboardingCubit>(),
       child: const OnboardingPage(),
     ),
-    homeBuilder: (context, state) => BlocProvider(
-      create: (_) => getIt<DailyTrackingCubit>(),
-      child: const HomePage(),
-    ),
+    homeBuilder: (context, state) => const HomePage(),
     habitScopeBuilder: (context, state, child) =>
         BlocProvider(create: (_) => getIt<HabitListCubit>(), child: child),
     habitListBuilder: (context, state) => const HabitListPage(),

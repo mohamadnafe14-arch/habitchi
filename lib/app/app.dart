@@ -7,6 +7,7 @@ import 'package:habitchi/app/router/app_router_factory.dart';
 import 'package:habitchi/app/theme/app_theme.dart';
 import 'package:habitchi/app/theme/theme_mode_cubit.dart';
 import 'package:habitchi/app/theme/theme_mode_x.dart';
+import 'package:habitchi/features/tracking/presentation/daily_tracking_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Root widget: composes DI, theming and the single GoRouter instance.
@@ -17,7 +18,10 @@ class HabitchiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<ThemeModeCubit>(),
-      child: const HabitchiAppView(),
+      child: BlocProvider(
+        create: (_) => getIt<DailyTrackingCubit>(),
+        child: const HabitchiAppView(),
+      ),
     );
   }
 }
