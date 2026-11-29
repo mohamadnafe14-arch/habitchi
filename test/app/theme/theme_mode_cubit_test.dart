@@ -37,6 +37,17 @@ void main() {
     expect(cubit.state.status, ThemeStatus.ready);
   });
 
+  test('catches unexpected errors while loading the theme', () async {
+    when(() => settings.read())
+        .thenAnswer((_) async => throw StateError('boom'));
+    final cubit = ThemeModeCubit(settings);
+
+    await cubit.initialize();
+
+    expect(cubit.state.status, ThemeStatus.failure);
+    expect(cubit.state.errorMessage, 'The theme could not be loaded.');
+  });
+
   test('persists the selected theme mode', () async {
     final cubit = ThemeModeCubit(settings);
     await cubit.initialize();

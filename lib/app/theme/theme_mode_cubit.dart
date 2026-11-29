@@ -17,18 +17,31 @@ class ThemeModeCubit extends Cubit<ThemeModeState> {
   final SettingsRepository _settings;
 
   Future<void> initialize() async {
-    final result = await _settings.read();
-    result.fold(
-      (failure) => emit(
+    try {
+      final result = await _settings.read();
+      result.fold(
+        (failure) => emit(
+          ThemeModeState(
+            AppThemeMode.system,
+            status: ThemeStatus.failure,
+            errorMessage: failure.message,
+          ),
+        ),
+        (settings) =>
+            emit(ThemeModeState(themeModeFromIndex(settings.themeModeIndex))),
+      );
+    } catch (error) {
+      emit(
         ThemeModeState(
           AppThemeMode.system,
           status: ThemeStatus.failure,
-          errorMessage: failure.message,
+          errorMessage: UnexpectedFailure(
+            'The theme could not be loaded.',
+            cause: error,
+          ).message,
         ),
-      ),
-      (settings) =>
-          emit(ThemeModeState(themeModeFromIndex(settings.themeModeIndex))),
-    );
+      );
+    }
   }
 
   Future<void> setMode(AppThemeMode mode) async {
