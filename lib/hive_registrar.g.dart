@@ -5,11 +5,13 @@
 import 'package:hive_ce/hive_ce.dart';
 import 'package:habitchi/features/habits/data/habit.dart';
 import 'package:habitchi/features/settings/data/app_settings.dart';
+import 'package:habitchi/features/tracking/data/habit_completion.dart';
 
 extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(AppSettingsAdapter());
     registerAdapter(HabitAdapter());
+    registerAdapter(HabitCompletionAdapter());
   }
 }
 
@@ -17,5 +19,6 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
     registerAdapter(AppSettingsAdapter());
     registerAdapter(HabitAdapter());
+    registerAdapter(HabitCompletionAdapter());
   }
 }
