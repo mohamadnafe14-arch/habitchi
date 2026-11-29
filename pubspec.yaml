@@ -45,6 +45,7 @@ dependencies:
   # Offline-first persistence.
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.6.0
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:

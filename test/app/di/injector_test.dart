@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitchi/app/di/injector.dart';
 import 'package:habitchi/core/hive/hive_initializer.dart';
+import 'package:habitchi/features/habits/data/habit_box_store.dart';
+import 'package:habitchi/features/habits/data/habit_repository.dart';
+import 'package:habitchi/features/habits/data/habit_repository_impl.dart';
 import 'package:habitchi/features/settings/data/settings_repository.dart';
 import 'package:habitchi/features/settings/data/settings_repository_impl.dart';
 
@@ -18,5 +21,13 @@ void main() {
 
   test('binds the settings repository implementation to its contract', () {
     expect(getIt<SettingsRepository>(), isA<SettingsRepositoryImpl>());
+  });
+
+  test('registers the habit box store as a singleton', () {
+    expect(getIt<HabitBoxStore>(), same(getIt<HabitBoxStore>()));
+  });
+
+  test('binds the habit repository implementation to its contract', () {
+    expect(getIt<HabitRepository>(), isA<HabitRepositoryImpl>());
   });
 }
